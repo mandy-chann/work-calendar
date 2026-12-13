@@ -1,0 +1,22 @@
+{
+  "name": "上班速記月曆",
+  "short_name": "上班速記",
+  "description": "手機與 Mac 快速記錄上班地點、高鐵時間與休假的專屬月曆",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f7f5f2",
+  "theme_color": "#f7f5f2",
+  "icons": [
+    {
+      "src": "./icon-180.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

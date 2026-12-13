@@ -1,0 +1,2124 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#f7f5f2" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="上班速記" />
+  <title>上班速記月曆</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png" />
+  <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png" />
+  <style>
+    :root {
+      --bg: #f7f5f2;
+      --surface: #ffffff;
+      --surface-soft: #faf9f7;
+      --border: #e5e1db;
+      --border-strong: #d4cec6;
+      --text: #1f2937;
+      --text-muted: #6b7280;
+      --text-light: #9ca3af;
+      --weekend-bg: #fdecec;
+      --weekend-head: #fbd9dc;
+      --weekend-text: #b8324f;
+      --blue: #1d4ed8;
+      --blue-bg: #eff6ff;
+      --blue-border: #60a5fa;
+      --red: #dc2626;
+      --red-bg: #fef2f2;
+      --red-border: #fecaca;
+      --amber: #d97706;
+      --amber-dot: #f59e0b;
+      --amber-bg: #fffbeb;
+      --amber-border: #fde68a;
+      --hsr: #c2410c;
+      --hsr-bg: #fff7ed;
+      --hsr-border: #fed7aa;
+      --green: #059669;
+      --green-bg: #ecfdf5;
+      --green-border: #a7f3d0;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
+      --shadow-lg: 0 18px 40px rgba(15, 23, 42, 0.18);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      min-height: 100dvh;
+      padding: calc(12px + env(safe-area-inset-top)) 12px calc(24px + env(safe-area-inset-bottom));
+    }
+
+    button, input {
+      font-family: inherit;
+    }
+
+    .app-shell {
+      max-width: 920px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* Top Glance Cards */
+    .glance-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .glance-card {
+      appearance: none;
+      text-align: left;
+      width: 100%;
+      border-radius: 16px;
+      padding: 12px 13px;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .glance-card:active {
+      transform: scale(0.985);
+    }
+
+    .glance-card.tomorrow {
+      background: var(--blue-bg);
+      border: 2px solid var(--blue-border);
+    }
+
+    .glance-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .glance-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .glance-card.tomorrow .glance-label {
+      color: var(--blue);
+    }
+
+    .glance-loc {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .glance-card.tomorrow .glance-loc {
+      color: #1e3a8a;
+    }
+
+    .glance-loc.empty {
+      color: var(--text-light);
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    .glance-hsr {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 4px;
+      max-width: 100%;
+    }
+
+    .glance-hsr-pill {
+      display: inline-block;
+      font-size: 12px;
+      line-height: 1.25;
+      font-weight: 700;
+      border-radius: 999px;
+      padding: 2px 8px;
+      max-width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .hsr-pill-go {
+      color: var(--hsr);
+      background: var(--hsr-bg);
+      border: 1px solid var(--hsr-border);
+    }
+
+    .hsr-pill-back {
+      color: #0369a1;
+      background: #f0f9ff;
+      border: 1px solid #bae6fd;
+    }
+
+    .glance-note {
+      font-size: 12px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .glance-card.tomorrow .glance-note {
+      color: #1e40af;
+      opacity: 0.85;
+    }
+
+    /* Toolbar */
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .month-nav {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .icon-btn:hover {
+      background: var(--surface-soft);
+    }
+
+    .month-title-wrap {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      padding: 0 4px;
+    }
+
+    .month-title {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+    }
+
+    .month-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .pill-btn {
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 6px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      box-shadow: var(--shadow-sm);
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .pill-btn.today-jump {
+      padding: 5px 9px;
+      color: var(--blue);
+      border-color: var(--blue-border);
+      background: var(--blue-bg);
+    }
+
+    .toolbar-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pill-btn.checklist-btn {
+      background: var(--surface);
+      border-color: var(--amber-border);
+      color: #92400e;
+    }
+
+    .pill-btn.checklist-btn.active {
+      background: var(--blue);
+      border-color: var(--blue);
+      color: #ffffff;
+    }
+
+    .count-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 19px;
+      height: 19px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: var(--amber-dot);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .pill-btn.checklist-btn.active .count-badge {
+      background: rgba(255, 255, 255, 0.25);
+      color: #ffffff;
+    }
+
+    .settings-btn {
+      position: relative;
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 16px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .sync-dot {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      border: 1.5px solid #ffffff;
+      background: #9ca3af;
+    }
+
+    .sync-dot.synced { background: #10b981; }
+    .sync-dot.syncing { background: #3b82f6; animation: pulse 1s infinite; }
+    .sync-dot.error { background: #ef4444; }
+    .sync-dot.pending { background: #f59e0b; }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+
+    /* Calendar Card */
+    .calendar-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border-strong);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .weekday-row {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      border-bottom: 1.5px solid var(--border-strong);
+      text-align: center;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .weekday-cell {
+      padding: 7px 0;
+      border-right: 1px solid var(--border);
+      color: #4b5563;
+      background: var(--surface);
+    }
+
+    .weekday-cell:last-child {
+      border-right: none;
+    }
+
+    .weekday-cell.weekend {
+      background: var(--weekend-head);
+      color: var(--weekend-text);
+    }
+
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+    }
+
+    .cal-cell {
+      appearance: none;
+      position: relative;
+      min-height: 76px;
+      padding: 4px 4px 5px;
+      border: none;
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      gap: 2px;
+      cursor: pointer;
+      min-width: 0;
+      overflow: hidden;
+      transition: filter 0.1s ease;
+    }
+
+    .cal-cell:nth-child(7n) {
+      border-right: none;
+    }
+
+    .cal-cell.weekend {
+      background: var(--weekend-bg);
+    }
+
+    .cal-cell.empty-cell {
+      cursor: default;
+      background: #f5f3ef;
+    }
+
+    .cal-cell.empty-cell.weekend {
+      background: #faeef0;
+    }
+
+    .cal-cell.is-tomorrow {
+      background: var(--blue-bg);
+      box-shadow: inset 0 0 0 2px var(--blue-border);
+    }
+
+    .cal-cell:not(.empty-cell):active {
+      filter: brightness(0.95);
+    }
+
+    .cell-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      gap: 2px;
+    }
+
+    .day-num {
+      font-size: 12px;
+      font-weight: 700;
+      color: #4b5563;
+      line-height: 1;
+    }
+
+    .cal-cell.weekend .day-num {
+      color: var(--weekend-text);
+    }
+
+    .day-num.today-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      border-radius: 999px;
+      background: #1f2937;
+      color: #ffffff;
+      font-size: 11px;
+    }
+
+    .day-num.tomorrow-num {
+      color: var(--blue);
+      font-weight: 900;
+    }
+
+    .off-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      background: var(--red);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 800;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    .cell-loc {
+      font-size: 12px;
+      line-height: 1.2;
+      font-weight: 800;
+      color: var(--blue);
+      word-break: break-all;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .cell-hsr {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
+      width: 100%;
+      max-width: 100%;
+    }
+
+    .cell-hsr-pill {
+      display: inline-block;
+      font-size: 10px;
+      line-height: 1.2;
+      font-weight: 700;
+      border-radius: 999px;
+      padding: 1px 5px;
+      max-width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .cell-note {
+      font-size: 10px;
+      line-height: 1.2;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+
+    .uncopied-dot {
+      position: absolute;
+      bottom: 4px;
+      right: 4px;
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--amber-dot);
+    }
+
+    /* Footer Legend */
+    .cal-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 2px 4px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .legend-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .legend-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--amber-dot);
+      display: inline-block;
+    }
+
+    /* Checklist View */
+    .checklist-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .checklist-banner {
+      background: var(--amber-bg);
+      border: 1px solid var(--amber-border);
+      border-radius: 14px;
+      padding: 10px 13px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 13px;
+      color: #78350f;
+    }
+
+    .cleanup-btn {
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .cleanup-btn:hover {
+      background: var(--surface-soft);
+    }
+
+    .checklist-items {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .checklist-row {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 11px 13px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .checklist-info {
+      appearance: none;
+      border: none;
+      background: transparent;
+      text-align: left;
+      padding: 0;
+      flex: 1;
+      min-width: 0;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .checklist-date {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .checklist-loc {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--blue);
+    }
+
+    .checklist-meta {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .mark-copied-btn {
+      flex-shrink: 0;
+      border-radius: 10px;
+      border: 1px solid var(--green-border);
+      background: var(--green-bg);
+      color: var(--green);
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .empty-state {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 32px 16px;
+      text-align: center;
+    }
+
+    .empty-state-emoji {
+      font-size: 32px;
+      margin-bottom: 6px;
+    }
+
+    .empty-state-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .empty-state-sub {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    /* Modals / Bottom Sheets */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      background: rgba(15, 23, 42, 0.42);
+      padding: 0;
+    }
+
+    .overlay.hidden {
+      display: none;
+    }
+
+    .sheet {
+      width: 100%;
+      max-width: 500px;
+      max-height: 90dvh;
+      overflow-y: auto;
+      background: var(--surface);
+      border-radius: 24px 24px 0 0;
+      padding: 12px 18px calc(20px + env(safe-area-inset-bottom));
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+
+    .sheet-handle {
+      width: 40px;
+      height: 4px;
+      border-radius: 999px;
+      background: #d1d5db;
+      margin: 0 auto;
+    }
+
+    .sheet-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .sheet-title {
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .sheet-subtitle {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .close-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      border: none;
+      background: #f3f4f6;
+      color: #4b5563;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .segmented {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: #f3f4f6;
+      padding: 4px;
+      border-radius: 12px;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      border-radius: 9px;
+      padding: 8px 10px;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .seg-btn.active-work {
+      background: #ffffff;
+      color: var(--blue);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .seg-btn.active-off {
+      background: #ffffff;
+      color: var(--red);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field label {
+      font-size: 12px;
+      font-weight: 700;
+      color: #4b5563;
+    }
+
+    .field input[type="text"],
+    .field input[type="url"],
+    .field input[type="password"] {
+      width: 100%;
+      border: 1.5px solid var(--border-strong);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 15px;
+      color: var(--text);
+      background: #ffffff;
+      outline: none;
+    }
+
+    .field input:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
+    }
+
+    /* Collapsible HSR box */
+    .hsr-toggle {
+      width: 100%;
+      border: 1.5px dashed var(--hsr-border);
+      background: var(--hsr-bg);
+      color: var(--hsr);
+      border-radius: 12px;
+      padding: 9px 12px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .hsr-box {
+      background: var(--hsr-bg);
+      border: 1.5px solid var(--hsr-border);
+      border-radius: 14px;
+      padding: 11px 12px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .hsr-box.hidden {
+      display: none;
+    }
+
+    .hsr-box input {
+      font-size: 14px !important;
+      padding: 8px 10px !important;
+      border-color: #fdba74 !important;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .checkbox-row input {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--green);
+    }
+
+    .btn-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding-top: 2px;
+    }
+
+    .btn-primary {
+      flex: 1;
+      border: none;
+      border-radius: 12px;
+      background: var(--blue);
+      color: #ffffff;
+      padding: 12px 16px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-danger {
+      border: 1px solid var(--red-border);
+      border-radius: 12px;
+      background: var(--red-bg);
+      color: var(--red);
+      padding: 12px 14px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-secondary {
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      background: var(--surface);
+      color: var(--text);
+      padding: 10px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 2px 0;
+    }
+
+    .status-box {
+      border-radius: 12px;
+      padding: 9px 12px;
+      font-size: 12px;
+      line-height: 1.5;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+
+    .status-box.ok {
+      background: var(--green-bg);
+      border-color: var(--green-border);
+      color: #065f46;
+    }
+
+    .status-box.err {
+      background: var(--red-bg);
+      border-color: var(--red-border);
+      color: #991b1b;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(22px + env(safe-area-inset-bottom));
+      transform: translateX(-50%) translateY(16px);
+      background: rgba(17, 24, 39, 0.92);
+      color: #ffffff;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      z-index: 80;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      white-space: nowrap;
+      max-width: 90vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Desktop / Mac Enhancements */
+    @media (min-width: 768px) {
+      body {
+        padding: 24px 20px 40px;
+      }
+      .app-shell {
+        gap: 16px;
+      }
+      .glance-card {
+        padding: 15px 18px;
+      }
+      .glance-loc {
+        font-size: 19px;
+      }
+      .cal-cell {
+        min-height: 102px;
+        padding: 7px 8px;
+        gap: 4px;
+      }
+      .day-num {
+        font-size: 13px;
+      }
+      .cell-loc {
+        font-size: 14px;
+      }
+      .cell-hsr-pill,
+      .cell-note {
+        font-size: 11px;
+      }
+      .overlay {
+        align-items: center;
+        padding: 20px;
+      }
+      .sheet {
+        border-radius: 22px;
+        padding: 18px 22px 22px;
+      }
+      .sheet-handle {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app-shell">
+    <!-- Top Glance: Today & Tomorrow -->
+    <section class="glance-grid" aria-label="今日與明日行程">
+      <button id="card-today" type="button" class="glance-card">
+        <div class="glance-head">
+          <span id="today-label" class="glance-label">今天</span>
+          <span id="today-badge"></span>
+        </div>
+        <div id="today-loc" class="glance-loc empty">尚未排定</div>
+        <div id="today-hsr" class="glance-hsr hidden"></div>
+        <div id="today-note" class="glance-note">點一下快速記錄</div>
+      </button>
+
+      <button id="card-tomorrow" type="button" class="glance-card tomorrow">
+        <div class="glance-head">
+          <span id="tomorrow-label" class="glance-label">明天</span>
+          <span id="tomorrow-badge"></span>
+        </div>
+        <div id="tomorrow-loc" class="glance-loc empty">尚未排定</div>
+        <div id="tomorrow-hsr" class="glance-hsr hidden"></div>
+        <div id="tomorrow-note" class="glance-note">點一下快速記錄</div>
+      </button>
+    </section>
+
+    <!-- Toolbar -->
+    <section class="toolbar">
+      <div class="month-nav">
+        <button id="btn-prev" type="button" class="icon-btn" aria-label="上個月">‹</button>
+        <div class="month-title-wrap">
+          <span id="month-title" class="month-title">115年 12月</span>
+          <span id="month-sub" class="month-sub">2026</span>
+        </div>
+        <button id="btn-next" type="button" class="icon-btn" aria-label="下個月">›</button>
+        <button id="btn-this-month" type="button" class="pill-btn today-jump hidden">回本月</button>
+      </div>
+
+      <div class="toolbar-right">
+        <button id="btn-toggle-view" type="button" class="pill-btn checklist-btn">
+          <span id="toggle-label">📝 待抄</span>
+          <span id="uncopied-count" class="count-badge">0</span>
+        </button>
+        <button id="btn-settings" type="button" class="settings-btn" aria-label="同步與設定" title="同步與設定">
+          ⚙️
+          <span id="sync-dot" class="sync-dot" title="僅本機儲存"></span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Calendar View -->
+    <section id="view-calendar">
+      <div class="calendar-card">
+        <div class="weekday-row">
+          <div class="weekday-cell weekend">日</div>
+          <div class="weekday-cell">一</div>
+          <div class="weekday-cell">二</div>
+          <div class="weekday-cell">三</div>
+          <div class="weekday-cell">四</div>
+          <div class="weekday-cell">五</div>
+          <div class="weekday-cell weekend">六</div>
+        </div>
+        <div id="calendar-grid" class="calendar-grid"></div>
+      </div>
+
+      <div class="cal-footer">
+        <div class="legend-group">
+          <span class="legend-item"><span class="legend-dot"></span>未抄 GoodNotes</span>
+          <span class="legend-item"><span class="off-badge" style="width:15px;height:15px;font-size:10px;">休</span>休假</span>
+          <span class="legend-item">🚄 高鐵</span>
+        </div>
+        <span id="month-stats">本月 上班 0 天・休 0 天</span>
+      </div>
+    </section>
+
+    <!-- Uncopied Checklist View -->
+    <section id="view-checklist" class="checklist-panel hidden">
+      <div class="checklist-banner">
+        <span>拿出 iPad 抄進 GoodNotes，抄完一筆按「✓ 已抄」就消掉！</span>
+        <button id="btn-cleanup-list" type="button" class="cleanup-btn">🧹 清上月已抄</button>
+      </div>
+      <div id="checklist-items" class="checklist-items"></div>
+    </section>
+  </main>
+
+  <!-- Quick Entry Modal / Bottom Sheet -->
+  <div id="entry-overlay" class="overlay hidden" role="dialog" aria-modal="true">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <div>
+          <div id="entry-date-title" class="sheet-title">12月14日（一）</div>
+        </div>
+        <button id="btn-close-entry" type="button" class="close-btn" aria-label="關閉">✕</button>
+      </div>
+
+      <div class="segmented">
+        <button id="mode-work" type="button" class="seg-btn active-work">💼 上班 / 行程</button>
+        <button id="mode-off" type="button" class="seg-btn">🔴 標記「休」</button>
+      </div>
+
+      <div class="field">
+        <label for="input-location">上班地點 <span id="loc-hint" style="font-weight:400;color:#9ca3af;"></span></label>
+        <input id="input-location" type="text" autocomplete="off" />
+      </div>
+
+      <div class="field">
+        <label for="input-note">時間／備註</label>
+        <input id="input-note" type="text" autocomplete="off" />
+      </div>
+
+      <!-- Optional HSR Section -->
+      <button id="btn-toggle-hsr" type="button" class="hsr-toggle">
+        <span>🚄 高鐵搭車時間</span>
+        <span id="hsr-chevron">＋ 展開</span>
+      </button>
+
+      <div id="hsr-box" class="hsr-box hidden">
+        <div class="field">
+          <label for="input-hsr-go">去程</label>
+          <input id="input-hsr-go" type="text" placeholder="例：9:55➡️台中" autocomplete="off" />
+        </div>
+        <div class="field">
+          <label for="input-hsr-back">回程</label>
+          <input id="input-hsr-back" type="text" placeholder="例：18:06➡️板橋" autocomplete="off" />
+        </div>
+      </div>
+
+      <label class="checkbox-row">
+        <span>已經抄進 GoodNotes 了</span>
+        <input id="input-copied" type="checkbox" />
+      </label>
+
+      <div class="btn-row">
+        <button id="btn-delete-entry" type="button" class="btn-danger hidden">清除</button>
+        <button id="btn-save-entry" type="button" class="btn-primary">儲存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings & Sync Modal -->
+  <div id="settings-overlay" class="overlay hidden" role="dialog" aria-modal="true">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <div>
+          <div class="sheet-title">⚙️ 同步與資料設定</div>
+          <div class="sheet-subtitle">連接 Google 試算表後，iPhone 與 Mac 會自動同步</div>
+        </div>
+        <button id="btn-close-settings" type="button" class="close-btn" aria-label="關閉">✕</button>
+      </div>
+
+      <div id="sync-status-box" class="status-box">
+        目前為單機模式（資料儲存在此裝置）。填入下方 Google 同步網址即可與 Mac／iPhone 同步。
+      </div>
+
+      <div class="field">
+        <label for="input-sync-url">Google Apps Script 網頁應用程式網址</label>
+        <input id="input-sync-url" type="url" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off" />
+      </div>
+
+      <div class="field">
+        <label for="input-sync-pin">自訂同步小密碼（須與 Apps Script 裡的密碼一致）</label>
+        <input id="input-sync-pin" type="password" placeholder="例如：1234" autocomplete="off" />
+      </div>
+
+      <div class="btn-row">
+        <button id="btn-sync-now" type="button" class="btn-secondary">🔄 立即同步</button>
+        <button id="btn-save-settings" type="button" class="btn-primary">儲存並同步</button>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="field">
+        <label>舊資料整理（本月資料與未抄寫紀錄都會完整保留）</label>
+        <button id="btn-cleanup-settings" type="button" class="btn-secondary" style="text-align:left;">
+          🧹 清除「上個月以前且已抄完」的舊資料 <span id="cleanup-count-label"></span>
+        </button>
+      </div>
+
+      <div class="btn-row">
+        <button id="btn-export" type="button" class="btn-secondary" style="flex:1;">📤 匯出備份檔</button>
+        <button id="btn-import" type="button" class="btn-secondary" style="flex:1;">📥 匯入備份檔</button>
+        <input id="file-import" type="file" accept="application/json" class="hidden" />
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      const STORAGE_DATA_KEY = 'work_quick_cal_entries_v1';
+      const STORAGE_CFG_KEY = 'work_quick_cal_config_v1';
+      const WEEKDAYS = ['日', '一', '二', '三', '四', '五', '六'];
+      const DEFAULT_OFF_WEEKDAY = 4; // 固定預設每週四休假（0=日..6=六）
+
+      // State
+      let entries = loadJSON(STORAGE_DATA_KEY, {});
+      let config = loadJSON(STORAGE_CFG_KEY, { syncUrl: '', pin: '', lastSync: '' });
+      let now = new Date();
+      let viewYear = now.getFullYear();
+      let viewMonth = now.getMonth();
+      let showChecklist = false;
+      let selectedKey = null;
+      let sheetIsOff = false;
+      let hsrExpanded = false;
+      let syncState = config.syncUrl ? 'pending' : 'local'; // local | syncing | synced | pending | error
+      let syncMessage = '';
+      let toastTimer = null;
+
+      // Helpers
+      function loadJSON(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch (e) {
+          return fallback;
+        }
+      }
+
+      function saveLocal() {
+        try {
+          localStorage.setItem(STORAGE_DATA_KEY, JSON.stringify(entries));
+        } catch (e) {
+          showToast('本機儲存空間不足，請清理舊資料');
+        }
+      }
+
+      function saveConfig() {
+        localStorage.setItem(STORAGE_CFG_KEY, JSON.stringify(config));
+      }
+
+      function pad2(n) {
+        return String(n).padStart(2, '0');
+      }
+
+      function dateKeyFromDate(d) {
+        return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+      }
+
+      function dateKey(y, m, d) {
+        return `${y}-${pad2(m + 1)}-${pad2(d)}`;
+      }
+
+      function parseKey(key) {
+        const [y, m, d] = key.split('-').map(Number);
+        const dt = new Date(y, m - 1, d);
+        return { y, m, d, dow: WEEKDAYS[dt.getDay()] };
+      }
+
+      function getTodayKey() {
+        return dateKeyFromDate(new Date());
+      }
+
+      function getTomorrowKey() {
+        const t = new Date();
+        t.setDate(t.getDate() + 1);
+        return dateKeyFromDate(t);
+      }
+
+      function getCurrentMonthStartKey() {
+        const t = new Date();
+        return `${t.getFullYear()}-${pad2(t.getMonth() + 1)}-01`;
+      }
+
+      function isActiveEntry(entry) {
+        return Boolean(entry && !entry.deleted);
+      }
+
+      function isDefaultOffDay(key) {
+        const [y, m, d] = key.split('-').map(Number);
+        return new Date(y, m - 1, d).getDay() === DEFAULT_OFF_WEEKDAY;
+      }
+
+      function getEffectiveEntry(key) {
+        const raw = entries[key];
+        if (isActiveEntry(raw)) return raw;
+        if (isDefaultOffDay(key)) {
+          return {
+            date: key,
+            location: '',
+            note: '',
+            isOff: true,
+            hsrGo: '',
+            hsrBack: '',
+            copied: true,
+            isDefaultOff: true
+          };
+        }
+        return null;
+      }
+
+      function getHsrItems(entry) {
+        if (!entry) return [];
+        const items = [];
+        if (entry.hsrGo) items.push({ type: 'go', text: `🚄 去 ${entry.hsrGo}` });
+        if (entry.hsrBack) items.push({ type: 'back', text: `🚄 回 ${entry.hsrBack}` });
+        return items;
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+      }
+
+      function formatTimeNow() {
+        const d = new Date();
+        return `${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+      }
+
+      // Rendering: Top Cards
+      function renderGlanceCard(prefix, labelPrefix, key) {
+        const info = parseKey(key);
+        const entry = getEffectiveEntry(key);
+        const labelEl = document.getElementById(`${prefix}-label`);
+        const badgeEl = document.getElementById(`${prefix}-badge`);
+        const locEl = document.getElementById(`${prefix}-loc`);
+        const hsrEl = document.getElementById(`${prefix}-hsr`);
+        const noteEl = document.getElementById(`${prefix}-note`);
+
+        labelEl.textContent = `${labelPrefix}・${info.m}/${info.d} (${info.dow})`;
+
+        const hasDisplayData = Boolean(
+          entry && (entry.isOff || entry.location || entry.note || entry.hsrGo || entry.hsrBack)
+        );
+
+        if (!hasDisplayData) {
+          badgeEl.innerHTML = '';
+          locEl.textContent = '尚未排定';
+          locEl.classList.add('empty');
+          hsrEl.innerHTML = '';
+          hsrEl.classList.add('hidden');
+          noteEl.textContent = '點一下快速記錄';
+          noteEl.classList.remove('hidden');
+          return;
+        }
+
+        locEl.classList.remove('empty');
+        if (entry.isOff) {
+          locEl.textContent = entry.location ? `休｜${entry.location}` : '休假';
+          badgeEl.innerHTML = '<span class="off-badge">休</span>';
+        } else {
+          locEl.textContent = entry.location || '尚未排定';
+          if (!entry.location) locEl.classList.add('empty');
+          badgeEl.innerHTML = entry.copied
+            ? ''
+            : '<span class="legend-dot" title="尚未抄進 GoodNotes"></span>';
+        }
+
+        const hsrItems = getHsrItems(entry);
+        hsrEl.innerHTML = '';
+        if (hsrItems.length > 0) {
+          hsrItems.forEach((item) => {
+            const pillEl = document.createElement('div');
+            pillEl.className = `glance-hsr-pill ${item.type === 'go' ? 'hsr-pill-go' : 'hsr-pill-back'}`;
+            pillEl.textContent = item.text;
+            hsrEl.appendChild(pillEl);
+          });
+          hsrEl.classList.remove('hidden');
+        } else {
+          hsrEl.classList.add('hidden');
+        }
+
+        noteEl.textContent = entry.note || (entry.isOff ? '好好休息～' : '無額外備註');
+        noteEl.classList.remove('hidden');
+      }
+
+      function renderTopCards() {
+        renderGlanceCard('today', '今天', getTodayKey());
+        renderGlanceCard('tomorrow', '明天', getTomorrowKey());
+      }
+
+      // Rendering: Calendar Grid
+      function renderCalendar() {
+        const todayKey = getTodayKey();
+        const tomorrowKey = getTomorrowKey();
+        const realNow = new Date();
+
+        document.getElementById('month-title').textContent = `${viewYear - 1911}年 ${viewMonth + 1}月`;
+        document.getElementById('month-sub').textContent = `${viewYear}`;
+
+        const isRealCurrentMonth =
+          viewYear === realNow.getFullYear() && viewMonth === realNow.getMonth();
+        document.getElementById('btn-this-month').classList.toggle('hidden', isRealCurrentMonth);
+
+        const grid = document.getElementById('calendar-grid');
+        grid.innerHTML = '';
+
+        const firstDay = new Date(viewYear, viewMonth, 1).getDay();
+        const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+        const totalCells = Math.ceil((firstDay + daysInMonth) / 7) * 7;
+
+        let workCount = 0;
+        let offCount = 0;
+
+        for (let i = 0; i < totalCells; i++) {
+          const dayNum = i - firstDay + 1;
+          const col = i % 7;
+          const isWeekend = col === 0 || col === 6;
+
+          const cell = document.createElement('button');
+          cell.type = 'button';
+
+          if (dayNum < 1 || dayNum > daysInMonth) {
+            cell.disabled = true;
+            cell.className = `cal-cell empty-cell${isWeekend ? ' weekend' : ''}`;
+            grid.appendChild(cell);
+            continue;
+          }
+
+          const key = dateKey(viewYear, viewMonth, dayNum);
+          const entry = getEffectiveEntry(key);
+          const active = Boolean(entry);
+          const isToday = key === todayKey;
+          const isTomorrow = key === tomorrowKey;
+
+          if (active) {
+            if (entry.isOff) offCount++;
+            else if (entry.location) workCount++;
+          }
+
+          cell.className = `cal-cell${isWeekend ? ' weekend' : ''}${isTomorrow ? ' is-tomorrow' : ''}`;
+
+          const top = document.createElement('div');
+          top.className = 'cell-top';
+
+          const num = document.createElement('span');
+          num.textContent = dayNum;
+          num.className = `day-num${isToday ? ' today-num' : isTomorrow ? ' tomorrow-num' : ''}`;
+          top.appendChild(num);
+
+          if (active && entry.isOff) {
+            const off = document.createElement('span');
+            off.className = 'off-badge';
+            off.textContent = '休';
+            top.appendChild(off);
+          }
+          cell.appendChild(top);
+
+          if (active) {
+            if (entry.location) {
+              const loc = document.createElement('div');
+              loc.className = 'cell-loc';
+              loc.textContent = entry.location;
+              cell.appendChild(loc);
+            }
+
+            const hsrItems = getHsrItems(entry);
+            if (hsrItems.length > 0) {
+              const hsr = document.createElement('div');
+              hsr.className = 'cell-hsr';
+              hsrItems.forEach((item) => {
+                const pillEl = document.createElement('div');
+                pillEl.className = `cell-hsr-pill ${item.type === 'go' ? 'hsr-pill-go' : 'hsr-pill-back'}`;
+                pillEl.textContent = item.text;
+                hsr.appendChild(pillEl);
+              });
+              cell.appendChild(hsr);
+            }
+
+            if (entry.note) {
+              const note = document.createElement('div');
+              note.className = 'cell-note';
+              note.textContent = entry.note;
+              cell.appendChild(note);
+            }
+
+            if (!entry.copied) {
+              const dot = document.createElement('span');
+              dot.className = 'uncopied-dot';
+              dot.title = '尚未抄進 GoodNotes';
+              cell.appendChild(dot);
+            }
+          }
+
+          cell.addEventListener('click', () => openEntrySheet(key));
+          grid.appendChild(cell);
+        }
+
+        document.getElementById('month-stats').textContent = `本月 上班 ${workCount} 天・休 ${offCount} 天`;
+      }
+
+      // Rendering: Checklist View
+      function getUncopiedKeys() {
+        return Object.keys(entries)
+          .filter((k) => isActiveEntry(entries[k]) && !entries[k].copied)
+          .sort();
+      }
+
+      function getCleanableKeys() {
+        const cutoff = getCurrentMonthStartKey();
+        return Object.keys(entries)
+          .filter((k) => k < cutoff && isActiveEntry(entries[k]) && entries[k].copied)
+          .sort();
+      }
+
+      function renderChecklist() {
+        const keys = getUncopiedKeys();
+        document.getElementById('uncopied-count').textContent = keys.length;
+
+        const cleanableCount = getCleanableKeys().length;
+        const cleanLabel = document.getElementById('cleanup-count-label');
+        cleanLabel.textContent = cleanableCount > 0 ? `（目前有 ${cleanableCount} 筆）` : '（目前 0 筆）';
+
+        const listEl = document.getElementById('checklist-items');
+        listEl.innerHTML = '';
+
+        if (keys.length === 0) {
+          listEl.innerHTML = `
+            <div class="empty-state">
+              <div class="empty-state-emoji">🎉</div>
+              <div class="empty-state-title">全部都抄進 GoodNotes 囉！</div>
+              <div class="empty-state-sub">目前沒有遺漏的紀錄</div>
+            </div>
+          `;
+          return;
+        }
+
+        keys.forEach((key) => {
+          const entry = entries[key];
+          const info = parseKey(key);
+          const hsrItems = getHsrItems(entry);
+
+          const row = document.createElement('div');
+          row.className = 'checklist-row';
+
+          const infoBtn = document.createElement('button');
+          infoBtn.type = 'button';
+          infoBtn.className = 'checklist-info';
+
+          const dateDiv = document.createElement('div');
+          dateDiv.className = 'checklist-date';
+          dateDiv.innerHTML = `<span>${info.y - 1911}/${info.m}/${info.d} (${info.dow})</span>${
+            entry.isOff ? '<span class="off-badge" style="width:16px;height:16px;font-size:10px;">休</span>' : ''
+          }`;
+
+          const locDiv = document.createElement('div');
+          locDiv.className = 'checklist-loc';
+          locDiv.textContent = entry.location || (entry.isOff ? '休假' : '未填地點');
+
+          infoBtn.appendChild(dateDiv);
+          infoBtn.appendChild(locDiv);
+
+          if (hsrItems.length > 0) {
+            const hsrWrap = document.createElement('div');
+            hsrWrap.className = 'glance-hsr';
+            hsrWrap.style.marginTop = '2px';
+            hsrItems.forEach((item) => {
+              const pillEl = document.createElement('div');
+              pillEl.className = `glance-hsr-pill ${item.type === 'go' ? 'hsr-pill-go' : 'hsr-pill-back'}`;
+              pillEl.textContent = item.text;
+              hsrWrap.appendChild(pillEl);
+            });
+            infoBtn.appendChild(hsrWrap);
+          }
+
+          if (entry.note) {
+            const noteDiv = document.createElement('div');
+            noteDiv.className = 'checklist-meta';
+            noteDiv.textContent = entry.note;
+            infoBtn.appendChild(noteDiv);
+          }
+
+          infoBtn.addEventListener('click', () => openEntrySheet(key));
+
+          const checkBtn = document.createElement('button');
+          checkBtn.type = 'button';
+          checkBtn.className = 'mark-copied-btn';
+          checkBtn.textContent = '✓ 已抄';
+          checkBtn.addEventListener('click', () => {
+            entries[key] = {
+              ...entries[key],
+              copied: true,
+              updatedAt: Date.now()
+            };
+            saveLocal();
+            renderAll();
+            showToast(`已標記 ${info.m}/${info.d} 抄進 GoodNotes`);
+            pushEntries([entries[key]]);
+          });
+
+          row.appendChild(infoBtn);
+          row.appendChild(checkBtn);
+          listEl.appendChild(row);
+        });
+      }
+
+      function renderSyncUI() {
+        const dot = document.getElementById('sync-dot');
+        const box = document.getElementById('sync-status-box');
+        dot.className = 'sync-dot';
+        box.className = 'status-box';
+
+        if (!config.syncUrl) {
+          dot.title = '僅本機儲存';
+          box.textContent = '目前為單機模式（資料儲存在此裝置）。填入下方 Google 同步網址即可與 Mac／iPhone 同步。';
+          return;
+        }
+
+        if (syncState === 'syncing') {
+          dot.classList.add('syncing');
+          dot.title = '同步中…';
+          box.textContent = '🔄 正在與 Google 試算表同步中…';
+        } else if (syncState === 'synced') {
+          dot.classList.add('synced');
+          dot.title = `已同步 ${config.lastSync || ''}`;
+          box.classList.add('ok');
+          box.textContent = `✅ 已連線同步（上次同步：${config.lastSync || '剛剛'}）`;
+        } else if (syncState === 'error') {
+          dot.classList.add('error');
+          dot.title = '同步失敗';
+          box.classList.add('err');
+          box.textContent = `⚠️ 同步失敗：${syncMessage || '請檢查網路、網址或同步密碼是否正確'}`;
+        } else {
+          dot.classList.add('pending');
+          dot.title = '等待同步';
+          box.textContent = '⏳ 已設定同步網址，將於連網時自動同步。';
+        }
+      }
+
+      function renderAll() {
+        renderTopCards();
+        renderCalendar();
+        renderChecklist();
+        renderSyncUI();
+
+        document.getElementById('view-calendar').classList.toggle('hidden', showChecklist);
+        document.getElementById('view-checklist').classList.toggle('hidden', !showChecklist);
+        const toggleBtn = document.getElementById('btn-toggle-view');
+        toggleBtn.classList.toggle('active', showChecklist);
+        document.getElementById('toggle-label').textContent = showChecklist ? '📅 回月曆' : '📝 待抄';
+      }
+
+      // Entry Sheet Logic
+      function updateModeUI() {
+        const btnWork = document.getElementById('mode-work');
+        const btnOff = document.getElementById('mode-off');
+        const hint = document.getElementById('loc-hint');
+        btnWork.className = `seg-btn${sheetIsOff ? '' : ' active-work'}`;
+        btnOff.className = `seg-btn${sheetIsOff ? ' active-off' : ''}`;
+        hint.textContent = sheetIsOff ? '（休假可留空）' : '';
+      }
+
+      function updateHsrUI() {
+        document.getElementById('hsr-box').classList.toggle('hidden', !hsrExpanded);
+        document.getElementById('hsr-chevron').textContent = hsrExpanded ? '－ 收合' : '＋ 展開';
+      }
+
+      function openEntrySheet(key) {
+        selectedKey = key;
+        const info = parseKey(key);
+        const raw = entries[key];
+        const hasSaved = isActiveEntry(raw);
+        const isDefaultOff = isDefaultOffDay(key);
+        const entry = hasSaved
+          ? raw
+          : { date: key, location: '', note: '', isOff: isDefaultOff, hsrGo: '', hsrBack: '', copied: false };
+
+        document.getElementById('entry-date-title').textContent = `${info.m}月${info.d}日（${info.dow}）`;
+        document.getElementById('input-location').value = entry.location || '';
+        document.getElementById('input-note').value = entry.note || '';
+        document.getElementById('input-hsr-go').value = entry.hsrGo || '';
+        document.getElementById('input-hsr-back').value = entry.hsrBack || '';
+        document.getElementById('input-copied').checked = hasSaved ? Boolean(entry.copied) : false;
+
+        sheetIsOff = Boolean(entry.isOff);
+        hsrExpanded = Boolean(entry.hsrGo || entry.hsrBack);
+        updateModeUI();
+        updateHsrUI();
+
+        const delBtn = document.getElementById('btn-delete-entry');
+        delBtn.textContent = isDefaultOff ? '恢復預設休' : '清除';
+        delBtn.classList.toggle('hidden', !hasSaved);
+        document.getElementById('entry-overlay').classList.remove('hidden');
+
+        setTimeout(() => {
+          if (!sheetIsOff) document.getElementById('input-location').focus();
+        }, 60);
+      }
+
+      function closeEntrySheet() {
+        document.getElementById('entry-overlay').classList.add('hidden');
+        selectedKey = null;
+      }
+
+      function saveEntryFromSheet() {
+        if (!selectedKey) return;
+        const location = document.getElementById('input-location').value.trim();
+        const note = document.getElementById('input-note').value.trim();
+        const hsrGo = document.getElementById('input-hsr-go').value.trim();
+        const hsrBack = document.getElementById('input-hsr-back').value.trim();
+        const copied = document.getElementById('input-copied').checked;
+
+        const isDefaultOff = isDefaultOffDay(selectedKey);
+        const hasExtraText = Boolean(location || note || hsrGo || hsrBack);
+        const ts = Date.now();
+
+        // 若週四維持純休假且沒有備註/地點，直接回到預設週四休（不需留覆蓋紀錄）
+        if (isDefaultOff && sheetIsOff && !hasExtraText) {
+          if (entries[selectedKey]) {
+            entries[selectedKey] = {
+              date: selectedKey,
+              location: '',
+              note: '',
+              isOff: false,
+              hsrGo: '',
+              hsrBack: '',
+              copied: true,
+              deleted: true,
+              updatedAt: ts
+            };
+            saveLocal();
+            pushEntries([entries[selectedKey]]);
+          }
+          closeEntrySheet();
+          renderAll();
+          showToast('已維持週四預設休假');
+          return;
+        }
+
+        // 若週四取消休假改上班（就算還沒填地點也要覆蓋掉預設的「休」）
+        const shouldSave = isDefaultOff ? true : (sheetIsOff || hasExtraText);
+
+        if (!shouldSave) {
+          if (entries[selectedKey]) {
+            entries[selectedKey] = {
+              date: selectedKey,
+              location: '',
+              note: '',
+              isOff: false,
+              hsrGo: '',
+              hsrBack: '',
+              copied: true,
+              deleted: true,
+              updatedAt: ts
+            };
+            saveLocal();
+            pushEntries([entries[selectedKey]]);
+          }
+        } else {
+          entries[selectedKey] = {
+            date: selectedKey,
+            location,
+            note,
+            isOff: sheetIsOff,
+            hsrGo,
+            hsrBack,
+            copied: (!sheetIsOff && !hasExtraText) ? true : copied,
+            deleted: false,
+            updatedAt: ts
+          };
+          saveLocal();
+          pushEntries([entries[selectedKey]]);
+        }
+
+        closeEntrySheet();
+        renderAll();
+        showToast('已儲存！');
+      }
+
+      function deleteSelectedEntry() {
+        if (!selectedKey || !entries[selectedKey]) return;
+        const wasDefaultOff = isDefaultOffDay(selectedKey);
+        entries[selectedKey] = {
+          date: selectedKey,
+          location: '',
+          note: '',
+          isOff: false,
+          hsrGo: '',
+          hsrBack: '',
+          copied: true,
+          deleted: true,
+          updatedAt: Date.now()
+        };
+        saveLocal();
+        pushEntries([entries[selectedKey]]);
+        closeEntrySheet();
+        renderAll();
+        showToast(wasDefaultOff ? '已恢復週四預設休假' : '已清除該日紀錄');
+      }
+
+      // Smart Cleanup: Previous month(s) AND copied === true
+      function runSmartCleanup() {
+        const cleanable = getCleanableKeys();
+        if (cleanable.length === 0) {
+          showToast('目前沒有上個月以前已抄完的舊資料喔！');
+          return;
+        }
+        const ok = confirm(
+          `將清除 ${cleanable.length} 筆「上個月（含更早）且已抄進 GoodNotes」的舊資料。\n\n✅ 這個月的紀錄全部保留\n✅ 上個月還沒抄完的也會保留\n\n確定清除嗎？`
+        );
+        if (!ok) return;
+
+        const ts = Date.now();
+        const changed = [];
+        cleanable.forEach((k) => {
+          entries[k] = {
+            date: k,
+            location: '',
+            note: '',
+            isOff: false,
+            hsrGo: '',
+            hsrBack: '',
+            copied: true,
+            deleted: true,
+            updatedAt: ts
+          };
+          changed.push(entries[k]);
+        });
+        saveLocal();
+        renderAll();
+        showToast(`已清除 ${cleanable.length} 筆過期已抄資料`);
+        pushEntries(changed);
+      }
+
+      // Google Apps Script Cloud Sync
+      function mergeRemoteEntries(remoteList) {
+        let localNewer = [];
+        const remoteMap = {};
+
+        remoteList.forEach((item) => {
+          if (!item || !item.date) return;
+          remoteMap[item.date] = item;
+          const local = entries[item.date];
+          const remoteTs = Number(item.updatedAt) || 0;
+          const localTs = local ? Number(local.updatedAt) || 0 : -1;
+
+          if (!local || remoteTs >= localTs) {
+            entries[item.date] = {
+              date: item.date,
+              location: item.location || '',
+              note: item.note || '',
+              isOff: Boolean(item.isOff),
+              hsrGo: item.hsrGo || '',
+              hsrBack: item.hsrBack || '',
+              copied: Boolean(item.copied),
+              deleted: Boolean(item.deleted),
+              updatedAt: remoteTs
+            };
+          } else {
+            localNewer.push(local);
+          }
+        });
+
+        // Any local entry missing on remote should be pushed up
+        Object.keys(entries).forEach((k) => {
+          if (!remoteMap[k]) {
+            localNewer.push(entries[k]);
+          }
+        });
+
+        saveLocal();
+        return localNewer;
+      }
+
+      async function pullAndSync(showFeedback) {
+        if (!config.syncUrl) return;
+        syncState = 'syncing';
+        syncMessage = '';
+        renderSyncUI();
+
+        try {
+          const sep = config.syncUrl.includes('?') ? '&' : '?';
+          const url = `${config.syncUrl}${sep}pin=${encodeURIComponent(config.pin || '')}&t=${Date.now()}`;
+          const res = await fetch(url, { method: 'GET', cache: 'no-store' });
+          const data = await res.json();
+
+          if (!data.ok) {
+            throw new Error(data.error || '驗證失敗');
+          }
+
+          const localNewer = mergeRemoteEntries(data.entries || []);
+          if (localNewer.length > 0) {
+            await pushEntries(localNewer, true);
+          }
+
+          syncState = 'synced';
+          config.lastSync = formatTimeNow();
+          saveConfig();
+          renderAll();
+          if (showFeedback) showToast('✅ 同步完成！');
+        } catch (err) {
+          syncState = 'error';
+          syncMessage = err.message || '無法連線至 Google 試算表';
+          renderSyncUI();
+          if (showFeedback) showToast('同步失敗，請檢查設定');
+        }
+      }
+
+      async function pushEntries(items, silent) {
+        if (!config.syncUrl || !items || items.length === 0) return;
+        syncState = 'syncing';
+        renderSyncUI();
+
+        try {
+          // Use text/plain to avoid CORS preflight with Google Apps Script
+          const res = await fetch(config.syncUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              pin: config.pin || '',
+              action: 'upsert',
+              entries: items
+            })
+          });
+          const data = await res.json();
+          if (!data.ok) {
+            throw new Error(data.error || '寫入失敗');
+          }
+          syncState = 'synced';
+          config.lastSync = formatTimeNow();
+          saveConfig();
+          renderSyncUI();
+        } catch (err) {
+          syncState = 'error';
+          syncMessage = err.message || '背景同步失敗（已先存在本機）';
+          renderSyncUI();
+          if (!silent) showToast('已先存在本機，連網後會再同步');
+        }
+      }
+
+      // Settings Modal
+      function openSettings() {
+        document.getElementById('input-sync-url').value = config.syncUrl || '';
+        document.getElementById('input-sync-pin').value = config.pin || '';
+        renderSyncUI();
+        renderChecklist();
+        document.getElementById('settings-overlay').classList.remove('hidden');
+      }
+
+      function closeSettings() {
+        document.getElementById('settings-overlay').classList.add('hidden');
+      }
+
+      // Backup Export / Import
+      function exportBackup() {
+        const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), entries }, null, 2)], {
+          type: 'application/json'
+        });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `上班速記備份-${getTodayKey()}.json`;
+        a.click();
+        URL.revokeObjectURL(a.href);
+        showToast('已下載備份檔');
+      }
+
+      function importBackup(file) {
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(reader.result);
+            const incoming = parsed.entries || parsed;
+            if (!incoming || typeof incoming !== 'object') throw new Error('格式錯誤');
+            const changed = [];
+            Object.keys(incoming).forEach((k) => {
+              if (/^\d{4}-\d{2}-\d{2}$/.test(k)) {
+                entries[k] = {
+                  date: k,
+                  ...incoming[k],
+                  updatedAt: Date.now()
+                };
+                changed.push(entries[k]);
+              }
+            });
+            saveLocal();
+            renderAll();
+            pushEntries(changed);
+            showToast(`已匯入 ${changed.length} 筆紀錄`);
+          } catch (e) {
+            showToast('匯入失敗：檔案格式不正確');
+          }
+        };
+        reader.readAsText(file);
+      }
+
+      // Event Listeners
+      document.getElementById('card-today').addEventListener('click', () => openEntrySheet(getTodayKey()));
+      document.getElementById('card-tomorrow').addEventListener('click', () => openEntrySheet(getTomorrowKey()));
+
+      document.getElementById('btn-prev').addEventListener('click', () => {
+        viewMonth--;
+        if (viewMonth < 0) { viewMonth = 11; viewYear--; }
+        renderCalendar();
+      });
+
+      document.getElementById('btn-next').addEventListener('click', () => {
+        viewMonth++;
+        if (viewMonth > 11) { viewMonth = 0; viewYear++; }
+        renderCalendar();
+      });
+
+      document.getElementById('btn-this-month').addEventListener('click', () => {
+        const t = new Date();
+        viewYear = t.getFullYear();
+        viewMonth = t.getMonth();
+        renderCalendar();
+      });
+
+      document.getElementById('btn-toggle-view').addEventListener('click', () => {
+        showChecklist = !showChecklist;
+        renderAll();
+      });
+
+      document.getElementById('btn-settings').addEventListener('click', openSettings);
+      document.getElementById('btn-close-settings').addEventListener('click', closeSettings);
+      document.getElementById('settings-overlay').addEventListener('click', (e) => {
+        if (e.target.id === 'settings-overlay') closeSettings();
+      });
+
+      document.getElementById('btn-close-entry').addEventListener('click', closeEntrySheet);
+      document.getElementById('entry-overlay').addEventListener('click', (e) => {
+        if (e.target.id === 'entry-overlay') closeEntrySheet();
+      });
+
+      document.getElementById('mode-work').addEventListener('click', () => {
+        sheetIsOff = false;
+        updateModeUI();
+        document.getElementById('input-location').focus();
+      });
+
+      document.getElementById('mode-off').addEventListener('click', () => {
+        sheetIsOff = true;
+        updateModeUI();
+      });
+
+      document.getElementById('btn-toggle-hsr').addEventListener('click', () => {
+        hsrExpanded = !hsrExpanded;
+        updateHsrUI();
+        if (hsrExpanded) document.getElementById('input-hsr-go').focus();
+      });
+
+      document.getElementById('btn-save-entry').addEventListener('click', saveEntryFromSheet);
+      document.getElementById('btn-delete-entry').addEventListener('click', deleteSelectedEntry);
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          closeEntrySheet();
+          closeSettings();
+        }
+      });
+
+      document.getElementById('btn-save-settings').addEventListener('click', () => {
+        config.syncUrl = document.getElementById('input-sync-url').value.trim();
+        config.pin = document.getElementById('input-sync-pin').value.trim();
+        saveConfig();
+        if (config.syncUrl) {
+          pullAndSync(true);
+        } else {
+          syncState = 'local';
+          renderSyncUI();
+          showToast('已切換回單機模式');
+        }
+      });
+
+      document.getElementById('btn-sync-now').addEventListener('click', () => {
+        if (!config.syncUrl) {
+          showToast('請先貼上 Google Apps Script 網址喔！');
+          return;
+        }
+        pullAndSync(true);
+      });
+
+      document.getElementById('btn-cleanup-list').addEventListener('click', runSmartCleanup);
+      document.getElementById('btn-cleanup-settings').addEventListener('click', runSmartCleanup);
+      document.getElementById('btn-export').addEventListener('click', exportBackup);
+      document.getElementById('btn-import').addEventListener('click', () => {
+        document.getElementById('file-import').click();
+      });
+      document.getElementById('file-import').addEventListener('change', (e) => {
+        if (e.target.files && e.target.files[0]) {
+          importBackup(e.target.files[0]);
+          e.target.value = '';
+        }
+      });
+
+      // Refresh & sync when returning to app
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) {
+          renderTopCards();
+          if (config.syncUrl) pullAndSync(false);
+        }
+      });
+
+      window.addEventListener('online', () => {
+        if (config.syncUrl) pullAndSync(false);
+      });
+
+      // Register Service Worker for offline instant open
+      if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      }
+
+      // Initial render + background sync
+      renderAll();
+      if (config.syncUrl) {
+        pullAndSync(false);
+      }
+    })();
+  </script>
+</body>
+</html>
