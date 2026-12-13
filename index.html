@@ -430,7 +430,9 @@
       align-items: center;
       justify-content: space-between;
       width: 100%;
+      height: 20px;
       gap: 2px;
+      flex-shrink: 0;
     }
 
     .day-num {
@@ -444,7 +446,8 @@
       color: var(--weekend-text);
     }
 
-    .day-num.today-num {
+    .day-num.today-num,
+    .cal-cell.weekend .day-num.today-num {
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -501,11 +504,11 @@
     .cell-hsr-pill {
       display: inline-block;
       font-size: 9.5px;
-      letter-spacing: -0.02em;
-      line-height: 1.2;
+      letter-spacing: -0.03em;
+      line-height: 1.25;
       font-weight: 700;
       border-radius: 999px;
-      padding: 1px 4px;
+      padding: 1px 3px;
       max-width: 100%;
       white-space: nowrap;
       overflow: hidden;
@@ -1665,7 +1668,7 @@
               hsrItems.forEach((item) => {
                 const pillEl = document.createElement('div');
                 pillEl.className = `cell-hsr-pill ${item.type === 'go' ? 'hsr-pill-go' : 'hsr-pill-back'}`;
-                pillEl.textContent = item.text;
+                pillEl.textContent = item.text.replace(/^🚄\s*/, '');
                 hsr.appendChild(pillEl);
               });
               cell.appendChild(hsr);
@@ -2429,13 +2432,6 @@
       window.addEventListener('online', () => {
         if (config.syncUrl) pullAndSync(false);
       });
-
-      // Gentle background sync every 20s while visible
-      setInterval(() => {
-        if (config.syncUrl && !document.hidden && !isAnyModalOpen()) {
-          pullAndSync(false);
-        }
-      }, 20000);
 
       // Register Service Worker for offline instant open
       if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
