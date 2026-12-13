@@ -2396,13 +2396,6 @@
       document.getElementById('btn-save-entry').addEventListener('click', saveEntryFromSheet);
       document.getElementById('btn-delete-entry').addEventListener('click', deleteSelectedEntry);
 
-      document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') {
-          closeEntrySheet();
-          closeSettings();
-        }
-      });
-
       document.getElementById('btn-save-settings').addEventListener('click', () => {
         config.syncUrl = document.getElementById('input-sync-url').value.trim();
         config.pin = document.getElementById('input-sync-pin').value.trim();
