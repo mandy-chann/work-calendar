@@ -60,7 +60,7 @@
 
     body {
       min-height: 100dvh;
-      padding: calc(12px + env(safe-area-inset-top)) 12px calc(24px + env(safe-area-inset-bottom));
+      padding: calc(10px + env(safe-area-inset-top)) 6px calc(24px + env(safe-area-inset-bottom));
     }
 
     button, input {
@@ -382,8 +382,8 @@
     .cal-cell {
       appearance: none;
       position: relative;
-      min-height: 76px;
-      padding: 4px 4px 5px;
+      min-height: 82px;
+      padding: 4px 2px 5px;
       border: none;
       border-right: 1px solid var(--border);
       border-bottom: 1px solid var(--border);
@@ -477,7 +477,8 @@
     }
 
     .cell-loc {
-      font-size: 12px;
+      font-size: 11.5px;
+      letter-spacing: -0.04em;
       line-height: 1.2;
       font-weight: 800;
       color: var(--blue);
@@ -499,11 +500,12 @@
 
     .cell-hsr-pill {
       display: inline-block;
-      font-size: 10px;
+      font-size: 9.5px;
+      letter-spacing: -0.02em;
       line-height: 1.2;
       font-weight: 700;
       border-radius: 999px;
-      padding: 1px 5px;
+      padding: 1px 4px;
       max-width: 100%;
       white-space: nowrap;
       overflow: hidden;
@@ -561,6 +563,177 @@
       border-radius: 999px;
       background: var(--amber-dot);
       display: inline-block;
+    }
+
+    /* Quick Action Bar & Upcoming Card */
+    .quick-bar {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .quick-action-btn {
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 9px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      box-shadow: var(--shadow-sm);
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+
+    .quick-action-btn:active {
+      transform: scale(0.985);
+    }
+
+    .quick-action-btn.sync-ok {
+      border-color: var(--green-border);
+      background: var(--green-bg);
+      color: #065f46;
+    }
+
+    .quick-action-btn.sync-err {
+      border-color: var(--red-border);
+      background: var(--red-bg);
+      color: #991b1b;
+    }
+
+    .upcoming-card {
+      margin-top: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .upcoming-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-soft);
+    }
+
+    .upcoming-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .upcoming-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .upcoming-list {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .upcoming-row {
+      appearance: none;
+      width: 100%;
+      border: none;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      padding: 10px 14px;
+      text-align: left;
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+      cursor: pointer;
+    }
+
+    .upcoming-row:last-child {
+      border-bottom: none;
+    }
+
+    .upcoming-row:active {
+      background: var(--surface-soft);
+    }
+
+    .upcoming-date-col {
+      min-width: 54px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      padding-top: 1px;
+      flex-shrink: 0;
+    }
+
+    .upcoming-date-main {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .upcoming-date-dow {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .upcoming-tag {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--blue-bg);
+      color: var(--blue);
+      border: 1px solid var(--blue-border);
+    }
+
+    .upcoming-tag.is-today {
+      background: #1f2937;
+      color: #ffffff;
+      border-color: #1f2937;
+    }
+
+    .upcoming-body {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .upcoming-loc-line {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .upcoming-loc {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--blue);
+    }
+
+    .upcoming-note {
+      font-size: 12px;
+      line-height: 1.4;
+      color: var(--text-muted);
+      word-break: break-word;
+    }
+
+    .upcoming-empty {
+      padding: 16px 14px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-muted);
     }
 
     /* Checklist View */
@@ -998,10 +1171,12 @@
       }
       .cell-loc {
         font-size: 14px;
+        letter-spacing: 0;
       }
       .cell-hsr-pill,
       .cell-note {
         font-size: 11px;
+        letter-spacing: 0;
       }
       .overlay {
         align-items: center;
@@ -1088,6 +1263,21 @@
           <span class="legend-item">🚄 高鐵</span>
         </div>
         <span id="month-stats">本月 上班 0 天・休 0 天</span>
+      </div>
+
+      <!-- Quick Sync & Cleanup Bar -->
+      <div class="quick-bar">
+        <button id="btn-quick-sync" type="button" class="quick-action-btn">🔄 立即同步</button>
+        <button id="btn-quick-cleanup" type="button" class="quick-action-btn">🧹 清上月已抄</button>
+      </div>
+
+      <!-- Upcoming Schedule Card -->
+      <div class="upcoming-card">
+        <div class="upcoming-header">
+          <span class="upcoming-title">📌 近期行程</span>
+          <span class="upcoming-sub">今天起已排定的班表與高鐵</span>
+        </div>
+        <div id="upcoming-list" class="upcoming-list"></div>
       </div>
     </section>
 
@@ -1225,6 +1415,7 @@
       let hsrExpanded = false;
       let syncState = config.syncUrl ? 'pending' : 'local'; // local | syncing | synced | pending | error
       let syncMessage = '';
+      let isPulling = false;
       let toastTimer = null;
 
       // Helpers
@@ -1592,6 +1783,7 @@
           checkBtn.addEventListener('click', () => {
             entries[key] = {
               ...entries[key],
+              date: key,
               copied: true,
               updatedAt: Date.now()
             };
@@ -1607,15 +1799,109 @@
         });
       }
 
+      function renderUpcoming() {
+        const listEl = document.getElementById('upcoming-list');
+        if (!listEl) return;
+        listEl.innerHTML = '';
+
+        const todayKey = getTodayKey();
+        const tomorrowKey = getTomorrowKey();
+
+        const upcomingKeys = Object.keys(entries)
+          .filter((k) => {
+            if (k < todayKey) return false;
+            const e = entries[k];
+            if (!isActiveEntry(e)) return false;
+            return Boolean(e.location || e.note || e.hsrGo || e.hsrBack || e.isOff);
+          })
+          .sort()
+          .slice(0, 7);
+
+        if (upcomingKeys.length === 0) {
+          listEl.innerHTML = '<div class="upcoming-empty">接下來尚未排定行程，點上方日期就能速記</div>';
+          return;
+        }
+
+        upcomingKeys.forEach((key) => {
+          const entry = entries[key];
+          const info = parseKey(key);
+          const hsrItems = getHsrItems(entry);
+
+          const row = document.createElement('button');
+          row.type = 'button';
+          row.className = 'upcoming-row';
+
+          const dateCol = document.createElement('div');
+          dateCol.className = 'upcoming-date-col';
+          dateCol.innerHTML = `<span class="upcoming-date-main">${info.m}/${info.d}</span><span class="upcoming-date-dow">週${info.dow}</span>`;
+          if (key === todayKey) {
+            dateCol.innerHTML += '<span class="upcoming-tag is-today">今天</span>';
+          } else if (key === tomorrowKey) {
+            dateCol.innerHTML += '<span class="upcoming-tag">明天</span>';
+          }
+
+          const body = document.createElement('div');
+          body.className = 'upcoming-body';
+
+          const locLine = document.createElement('div');
+          locLine.className = 'upcoming-loc-line';
+          if (entry.isOff) {
+            locLine.innerHTML += '<span class="off-badge" style="width:17px;height:17px;font-size:10px;">休</span>';
+          }
+          const locSpan = document.createElement('span');
+          locSpan.className = 'upcoming-loc';
+          locSpan.textContent = entry.location || (entry.isOff ? '休假' : '未填地點');
+          locLine.appendChild(locSpan);
+
+          if (!entry.copied) {
+            locLine.innerHTML += '<span class="legend-dot" title="尚未抄進 GoodNotes"></span>';
+          }
+          body.appendChild(locLine);
+
+          if (hsrItems.length > 0) {
+            const hsrWrap = document.createElement('div');
+            hsrWrap.className = 'glance-hsr';
+            hsrItems.forEach((item) => {
+              const pillEl = document.createElement('div');
+              pillEl.className = `glance-hsr-pill ${item.type === 'go' ? 'hsr-pill-go' : 'hsr-pill-back'}`;
+              pillEl.textContent = item.text;
+              hsrWrap.appendChild(pillEl);
+            });
+            body.appendChild(hsrWrap);
+          }
+
+          if (entry.note) {
+            const noteEl = document.createElement('div');
+            noteEl.className = 'upcoming-note';
+            noteEl.textContent = entry.note;
+            body.appendChild(noteEl);
+          }
+
+          row.appendChild(dateCol);
+          row.appendChild(body);
+          row.addEventListener('click', () => openEntrySheet(key));
+          listEl.appendChild(row);
+        });
+      }
+
       function renderSyncUI() {
         const dot = document.getElementById('sync-dot');
         const box = document.getElementById('sync-status-box');
+        const quickBtn = document.getElementById('btn-quick-sync');
+        const quickClean = document.getElementById('btn-quick-cleanup');
         dot.className = 'sync-dot';
         box.className = 'status-box';
+        if (quickBtn) quickBtn.className = 'quick-action-btn';
+
+        if (quickClean) {
+          const cnt = getCleanableKeys().length;
+          quickClean.textContent = cnt > 0 ? `🧹 清上月已抄 (${cnt})` : '🧹 清上月已抄';
+        }
 
         if (!config.syncUrl) {
           dot.title = '僅本機儲存';
           box.textContent = '目前為單機模式（資料儲存在此裝置）。填入下方 Google 同步網址即可與 Mac／iPhone 同步。';
+          if (quickBtn) quickBtn.textContent = '⚙️ 設定雲端同步';
           return;
         }
 
@@ -1623,26 +1909,37 @@
           dot.classList.add('syncing');
           dot.title = '同步中…';
           box.textContent = '🔄 正在與 Google 試算表同步中…';
+          if (quickBtn) quickBtn.textContent = '🔄 同步中…';
         } else if (syncState === 'synced') {
           dot.classList.add('synced');
           dot.title = `已同步 ${config.lastSync || ''}`;
           box.classList.add('ok');
           box.textContent = `✅ 已連線同步（上次同步：${config.lastSync || '剛剛'}）`;
+          if (quickBtn) {
+            quickBtn.classList.add('sync-ok');
+            quickBtn.textContent = config.lastSync ? `🔄 立即同步・${config.lastSync}` : '🔄 立即同步';
+          }
         } else if (syncState === 'error') {
           dot.classList.add('error');
           dot.title = '同步失敗';
           box.classList.add('err');
           box.textContent = `⚠️ 同步失敗：${syncMessage || '請檢查網路、網址或同步密碼是否正確'}`;
+          if (quickBtn) {
+            quickBtn.classList.add('sync-err');
+            quickBtn.textContent = '⚠️ 同步失敗・點此重試';
+          }
         } else {
           dot.classList.add('pending');
           dot.title = '等待同步';
           box.textContent = '⏳ 已設定同步網址，將於連網時自動同步。';
+          if (quickBtn) quickBtn.textContent = '🔄 立即同步';
         }
       }
 
       function renderAll() {
         renderTopCards();
         renderCalendar();
+        renderUpcoming();
         renderChecklist();
         renderSyncUI();
 
@@ -1876,7 +2173,8 @@
       }
 
       async function pullAndSync(showFeedback) {
-        if (!config.syncUrl) return;
+        if (!config.syncUrl || isPulling) return;
+        isPulling = true;
         syncState = 'syncing';
         syncMessage = '';
         renderSyncUI();
@@ -1906,6 +2204,8 @@
           syncMessage = err.message || '無法連線至 Google 試算表';
           renderSyncUI();
           if (showFeedback) showToast('同步失敗，請檢查設定');
+        } finally {
+          isPulling = false;
         }
       }
 
@@ -2022,6 +2322,7 @@
       document.getElementById('btn-toggle-view').addEventListener('click', () => {
         showChecklist = !showChecklist;
         renderAll();
+        if (config.syncUrl) pullAndSync(false);
       });
 
       document.getElementById('btn-settings').addEventListener('click', openSettings);
@@ -2083,6 +2384,15 @@
         pullAndSync(true);
       });
 
+      document.getElementById('btn-quick-sync').addEventListener('click', () => {
+        if (!config.syncUrl) {
+          openSettings();
+          return;
+        }
+        pullAndSync(true);
+      });
+
+      document.getElementById('btn-quick-cleanup').addEventListener('click', runSmartCleanup);
       document.getElementById('btn-cleanup-list').addEventListener('click', runSmartCleanup);
       document.getElementById('btn-cleanup-settings').addEventListener('click', runSmartCleanup);
       document.getElementById('btn-export').addEventListener('click', exportBackup);
@@ -2096,7 +2406,14 @@
         }
       });
 
-      // Refresh & sync when returning to app
+      function isAnyModalOpen() {
+        return (
+          !document.getElementById('entry-overlay').classList.contains('hidden') ||
+          !document.getElementById('settings-overlay').classList.contains('hidden')
+        );
+      }
+
+      // Refresh & sync when returning to app or focusing window
       document.addEventListener('visibilitychange', () => {
         if (!document.hidden) {
           renderTopCards();
@@ -2104,9 +2421,21 @@
         }
       });
 
+      window.addEventListener('focus', () => {
+        renderTopCards();
+        if (config.syncUrl && !isAnyModalOpen()) pullAndSync(false);
+      });
+
       window.addEventListener('online', () => {
         if (config.syncUrl) pullAndSync(false);
       });
+
+      // Gentle background sync every 20s while visible
+      setInterval(() => {
+        if (config.syncUrl && !document.hidden && !isAnyModalOpen()) {
+          pullAndSync(false);
+        }
+      }, 20000);
 
       // Register Service Worker for offline instant open
       if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
