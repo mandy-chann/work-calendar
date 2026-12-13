@@ -572,49 +572,9 @@
       display: inline-block;
     }
 
-    /* Quick Action Bar & Upcoming Card */
-    .quick-bar {
-      display: grid;
-      grid-template-columns: 1fr auto;
-      gap: 8px;
-      margin-top: 8px;
-    }
-
-    .quick-action-btn {
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      padding: 9px 12px;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      box-shadow: var(--shadow-sm);
-      transition: background 0.15s ease, transform 0.1s ease;
-    }
-
-    .quick-action-btn:active {
-      transform: scale(0.985);
-    }
-
-    .quick-action-btn.sync-ok {
-      border-color: var(--green-border);
-      background: var(--green-bg);
-      color: #065f46;
-    }
-
-    .quick-action-btn.sync-err {
-      border-color: var(--red-border);
-      background: var(--red-bg);
-      color: #991b1b;
-    }
-
+    /* Upcoming Card */
     .upcoming-card {
-      margin-top: 10px;
+      margin-top: 8px;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 16px;
@@ -1278,12 +1238,6 @@
         <span id="month-stats">本月 上班 0 天・休 0 天</span>
       </div>
 
-      <!-- Quick Sync & Cleanup Bar -->
-      <div class="quick-bar">
-        <button id="btn-quick-sync" type="button" class="quick-action-btn">🔄 立即同步</button>
-        <button id="btn-quick-cleanup" type="button" class="quick-action-btn">🧹 清上月已抄</button>
-      </div>
-
       <!-- Upcoming Schedule Card -->
       <div class="upcoming-card">
         <div class="upcoming-header">
@@ -1927,21 +1881,12 @@
       function renderSyncUI() {
         const dot = document.getElementById('sync-dot');
         const box = document.getElementById('sync-status-box');
-        const quickBtn = document.getElementById('btn-quick-sync');
-        const quickClean = document.getElementById('btn-quick-cleanup');
         dot.className = 'sync-dot';
         box.className = 'status-box';
-        if (quickBtn) quickBtn.className = 'quick-action-btn';
-
-        if (quickClean) {
-          const cnt = getCleanableKeys().length;
-          quickClean.textContent = cnt > 0 ? `🧹 清上月已抄 (${cnt})` : '🧹 清上月已抄';
-        }
 
         if (!config.syncUrl) {
           dot.title = '僅本機儲存';
           box.textContent = '目前為單機模式（資料儲存在此裝置）。填入下方 Google 同步網址即可與 Mac／iPhone 同步。';
-          if (quickBtn) quickBtn.textContent = '⚙️ 設定雲端同步';
           return;
         }
 
@@ -1949,30 +1894,20 @@
           dot.classList.add('syncing');
           dot.title = '同步中…';
           box.textContent = '🔄 正在與 Google 試算表同步中…';
-          if (quickBtn) quickBtn.textContent = '🔄 同步中…';
         } else if (syncState === 'synced') {
           dot.classList.add('synced');
           dot.title = `已同步 ${config.lastSync || ''}`;
           box.classList.add('ok');
           box.textContent = `✅ 已連線同步（上次同步：${config.lastSync || '剛剛'}）`;
-          if (quickBtn) {
-            quickBtn.classList.add('sync-ok');
-            quickBtn.textContent = config.lastSync ? `🔄 立即同步・${config.lastSync}` : '🔄 立即同步';
-          }
         } else if (syncState === 'error') {
           dot.classList.add('error');
           dot.title = '同步失敗';
           box.classList.add('err');
           box.textContent = `⚠️ 同步失敗：${syncMessage || '請檢查網路、網址或同步密碼是否正確'}`;
-          if (quickBtn) {
-            quickBtn.classList.add('sync-err');
-            quickBtn.textContent = '⚠️ 同步失敗・點此重試';
-          }
         } else {
           dot.classList.add('pending');
           dot.title = '等待同步';
           box.textContent = '⏳ 已設定同步網址，將於連網時自動同步。';
-          if (quickBtn) quickBtn.textContent = '🔄 立即同步';
         }
       }
 
@@ -2417,15 +2352,6 @@
         pullAndSync(true);
       });
 
-      document.getElementById('btn-quick-sync').addEventListener('click', () => {
-        if (!config.syncUrl) {
-          openSettings();
-          return;
-        }
-        pullAndSync(true);
-      });
-
-      document.getElementById('btn-quick-cleanup').addEventListener('click', runSmartCleanup);
       document.getElementById('btn-cleanup-list').addEventListener('click', runSmartCleanup);
       document.getElementById('btn-cleanup-settings').addEventListener('click', runSmartCleanup);
       document.getElementById('btn-export').addEventListener('click', exportBackup);
