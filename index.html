@@ -1506,8 +1506,8 @@
       function getHsrItems(entry) {
         if (!entry) return [];
         const items = [];
-        if (entry.hsrGo) items.push({ type: 'go', text: `🚄 去 ${entry.hsrGo}` });
-        if (entry.hsrBack) items.push({ type: 'back', text: `🚄 回 ${entry.hsrBack}` });
+        if (entry.hsrGo) items.push({ type: 'go', text: `🚄 ${entry.hsrGo}`, compact: `🚄${entry.hsrGo}` });
+        if (entry.hsrBack) items.push({ type: 'back', text: `🚄 ${entry.hsrBack}`, compact: `🚄${entry.hsrBack}` });
         return items;
       }
 
@@ -1668,7 +1668,7 @@
               hsrItems.forEach((item) => {
                 const pillEl = document.createElement('div');
                 pillEl.className = `cell-hsr-pill ${item.type === 'go' ? 'hsr-pill-go' : 'hsr-pill-back'}`;
-                pillEl.textContent = item.text.replace(/^🚄\s*/, '');
+                pillEl.textContent = item.compact;
                 hsr.appendChild(pillEl);
               });
               cell.appendChild(hsr);
