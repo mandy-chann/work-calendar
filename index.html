@@ -63,7 +63,7 @@
       padding: calc(10px + env(safe-area-inset-top)) 6px calc(24px + env(safe-area-inset-bottom));
     }
 
-    button, input {
+    button, input, textarea {
       font-family: inherit;
     }
 
@@ -179,10 +179,10 @@
 
     .glance-note {
       font-size: 12px;
+      line-height: 1.35;
       color: var(--text-muted);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      white-space: pre-line;
+      word-break: break-word;
     }
 
     .glance-card.tomorrow .glance-note {
@@ -521,11 +521,14 @@
 
     .cell-note {
       font-size: 10px;
-      line-height: 1.2;
+      line-height: 1.25;
       color: var(--text-muted);
-      white-space: nowrap;
+      white-space: pre-line;
+      word-break: break-word;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
       overflow: hidden;
-      text-overflow: ellipsis;
       max-width: 100%;
     }
 
@@ -691,8 +694,9 @@
 
     .upcoming-note {
       font-size: 12px;
-      line-height: 1.4;
+      line-height: 1.45;
       color: var(--text-muted);
+      white-space: pre-line;
       word-break: break-word;
     }
 
@@ -789,7 +793,10 @@
 
     .checklist-meta {
       font-size: 12px;
+      line-height: 1.4;
       color: var(--text-muted);
+      white-space: pre-line;
+      word-break: break-word;
     }
 
     .mark-copied-btn {
@@ -944,7 +951,8 @@
 
     .field input[type="text"],
     .field input[type="url"],
-    .field input[type="password"] {
+    .field input[type="password"],
+    .field textarea {
       width: 100%;
       border: 1.5px solid var(--border-strong);
       border-radius: 12px;
@@ -955,7 +963,14 @@
       outline: none;
     }
 
-    .field input:focus {
+    .field textarea {
+      line-height: 1.45;
+      min-height: 76px;
+      resize: vertical;
+    }
+
+    .field input:focus,
+    .field textarea:focus {
       border-color: var(--blue);
       box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
     }
@@ -1281,7 +1296,7 @@
 
       <div class="field">
         <label for="input-note">時間／備註</label>
-        <input id="input-note" type="text" autocomplete="off" />
+        <textarea id="input-note" rows="3" autocomplete="off"></textarea>
       </div>
 
       <!-- Optional HSR Section -->
