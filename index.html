@@ -195,24 +195,26 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
+      gap: 6px;
+      flex-wrap: nowrap;
     }
 
     .month-nav {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 4px;
+      min-width: 0;
     }
 
     .icon-btn {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
+      width: 30px;
+      height: 30px;
+      flex-shrink: 0;
+      border-radius: 9px;
       border: 1px solid var(--border);
       background: var(--surface);
       color: var(--text);
-      font-size: 16px;
+      font-size: 15px;
       font-weight: 700;
       cursor: pointer;
       display: inline-flex;
@@ -229,16 +231,18 @@
       display: flex;
       align-items: baseline;
       gap: 6px;
-      padding: 0 4px;
+      padding: 0 2px;
+      white-space: nowrap;
     }
 
     .month-title {
-      font-size: 17px;
+      font-size: 15px;
       font-weight: 800;
-      letter-spacing: 0.02em;
+      letter-spacing: 0.01em;
     }
 
     .month-sub {
+      display: none;
       font-size: 12px;
       color: var(--text-muted);
       font-weight: 600;
@@ -249,19 +253,22 @@
       border: 1px solid var(--border);
       background: var(--surface);
       color: var(--text);
-      padding: 6px 11px;
+      padding: 5px 9px;
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 5px;
+      gap: 4px;
+      white-space: nowrap;
+      flex-shrink: 0;
       box-shadow: var(--shadow-sm);
       transition: background 0.15s ease, border-color 0.15s ease;
     }
 
     .pill-btn.today-jump {
-      padding: 5px 9px;
+      padding: 5px 8px;
+      font-size: 11.5px;
       color: var(--blue);
       border-color: var(--blue-border);
       background: var(--blue-bg);
@@ -270,7 +277,8 @@
     .toolbar-right {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
+      flex-shrink: 0;
     }
 
     .pill-btn.checklist-btn {
@@ -306,12 +314,13 @@
 
     .settings-btn {
       position: relative;
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
+      width: 30px;
+      height: 30px;
+      flex-shrink: 0;
+      border-radius: 9px;
       border: 1px solid var(--border);
       background: var(--surface);
-      font-size: 16px;
+      font-size: 15px;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
@@ -1143,6 +1152,22 @@
       .glance-loc {
         font-size: 19px;
       }
+      .icon-btn,
+      .settings-btn {
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+        font-size: 16px;
+      }
+      .month-title {
+        font-size: 17px;
+      }
+      .month-sub {
+        display: inline;
+      }
+      .pill-btn {
+        padding: 6px 11px;
+      }
       .cal-cell {
         min-height: 102px;
         padding: 7px 8px;
@@ -1210,8 +1235,8 @@
       <div class="month-nav">
         <button id="btn-prev" type="button" class="icon-btn" aria-label="上個月">‹</button>
         <div class="month-title-wrap">
-          <span id="month-title" class="month-title">115年 12月</span>
-          <span id="month-sub" class="month-sub">2026</span>
+          <span id="month-title" class="month-title">2026年 12月</span>
+          <span id="month-sub" class="month-sub">民國115年</span>
         </div>
         <button id="btn-next" type="button" class="icon-btn" aria-label="下個月">›</button>
         <button id="btn-this-month" type="button" class="pill-btn today-jump hidden">回本月</button>
@@ -1591,8 +1616,8 @@
         const tomorrowKey = getTomorrowKey();
         const realNow = new Date();
 
-        document.getElementById('month-title').textContent = `${viewYear - 1911}年 ${viewMonth + 1}月`;
-        document.getElementById('month-sub').textContent = `${viewYear}`;
+        document.getElementById('month-title').textContent = `${viewYear}年 ${viewMonth + 1}月`;
+        document.getElementById('month-sub').textContent = `民國${viewYear - 1911}年`;
 
         const isRealCurrentMonth =
           viewYear === realNow.getFullYear() && viewMonth === realNow.getMonth();
@@ -1752,7 +1777,7 @@
 
           const dateDiv = document.createElement('div');
           dateDiv.className = 'checklist-date';
-          dateDiv.innerHTML = `<span>${info.y - 1911}/${info.m}/${info.d} (${info.dow})</span>${
+          dateDiv.innerHTML = `<span>${info.y}/${info.m}/${info.d} (${info.dow})</span>${
             entry.isOff ? '<span class="off-badge" style="width:16px;height:16px;font-size:10px;">休</span>' : ''
           }`;
 
