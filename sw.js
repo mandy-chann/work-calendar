@@ -1,4 +1,4 @@
-const CACHE_NAME = 'work-quick-cal-v15';
+const CACHE_NAME = 'work-quick-cal-v16';
 const ASSETS = [
   './',
   './index.html',

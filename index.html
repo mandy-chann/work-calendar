@@ -890,9 +890,97 @@
       gap: 10px;
     }
 
+    .sheet-title-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
     .sheet-title {
       font-size: 18px;
       font-weight: 800;
+    }
+
+    .reschedule-trigger-btn {
+      appearance: none;
+      border: 1px solid var(--blue-border);
+      background: var(--blue-bg);
+      color: var(--blue);
+      font-size: 12px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .reschedule-trigger-btn:hover {
+      background: #dbeafe;
+    }
+
+    .move-date-box {
+      background: #f0f9ff;
+      border: 1px dashed #7dd3fc;
+      border-radius: 14px;
+      padding: 11px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .move-date-label {
+      font-size: 12px;
+      font-weight: 800;
+      color: #0369a1;
+    }
+
+    .move-date-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .move-date-row input[type="date"] {
+      flex: 1;
+      min-width: 150px;
+      border: 1px solid #7dd3fc;
+      background: #ffffff;
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 700;
+      padding: 7px 10px;
+      border-radius: 10px;
+      outline: none;
+      font-family: inherit;
+    }
+
+    .move-confirm-btn {
+      appearance: none;
+      border: none;
+      background: var(--blue);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 800;
+      padding: 8px 13px;
+      border-radius: 10px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .move-cancel-btn {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 7px 11px;
+      border-radius: 10px;
+      cursor: pointer;
+      white-space: nowrap;
     }
 
     .sheet-subtitle {
@@ -1303,10 +1391,20 @@
     <div class="sheet">
       <div class="sheet-handle"></div>
       <div class="sheet-header">
-        <div>
+        <div class="sheet-title-row">
           <div id="entry-date-title" class="sheet-title">12月14日（一）</div>
+          <button id="btn-toggle-move" type="button" class="reschedule-trigger-btn hidden">📅 改期</button>
         </div>
         <button id="btn-close-entry" type="button" class="close-btn" aria-label="關閉">✕</button>
+      </div>
+
+      <div id="move-date-box" class="move-date-box hidden">
+        <div class="move-date-label">📅 選擇新日期（原本這天會自動清除並同步至雲端）：</div>
+        <div class="move-date-row">
+          <input id="input-move-date" type="date" />
+          <button id="btn-confirm-move" type="button" class="move-confirm-btn">確認改期</button>
+          <button id="btn-cancel-move" type="button" class="move-cancel-btn">取消</button>
+        </div>
       </div>
 
       <div class="segmented">
@@ -2005,6 +2103,13 @@
         const delBtn = document.getElementById('btn-delete-entry');
         delBtn.textContent = isDefaultOff ? '恢復預設休' : '清除';
         delBtn.classList.toggle('hidden', !hasSaved);
+
+        const moveBtn = document.getElementById('btn-toggle-move');
+        const moveBox = document.getElementById('move-date-box');
+        moveBtn.classList.toggle('hidden', !hasSaved);
+        moveBox.classList.add('hidden');
+        document.getElementById('input-move-date').value = key;
+
         document.getElementById('entry-overlay').classList.remove('hidden');
 
         setTimeout(() => {
@@ -2090,6 +2195,81 @@
         closeEntrySheet();
         renderAll();
         showToast('已儲存！');
+      }
+
+      function moveSelectedEntryToDate() {
+        if (!selectedKey) return;
+        const targetKey = (document.getElementById('input-move-date').value || '').trim();
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(targetKey)) {
+          showToast('請先選擇要改期過去的新日期');
+          return;
+        }
+        if (targetKey === selectedKey) {
+          showToast('新日期跟原本一樣喔，請選別天！');
+          return;
+        }
+
+        const location = document.getElementById('input-location').value.trim();
+        const note = document.getElementById('input-note').value.trim();
+        const hsrGo = document.getElementById('input-hsr-go').value.trim();
+        const hsrBack = document.getElementById('input-hsr-back').value.trim();
+        const hasExtraText = Boolean(location || note || hsrGo || hsrBack);
+        if (!sheetIsOff && !hasExtraText) {
+          showToast('這一天沒有行程內容可以改期喔');
+          return;
+        }
+
+        const targetInfo = parseKey(targetKey);
+        const oldInfo = parseKey(selectedKey);
+        const existingTarget = entries[targetKey];
+        if (isActiveEntry(existingTarget) && (existingTarget.location || existingTarget.note || existingTarget.hsrGo || existingTarget.hsrBack || existingTarget.isOff)) {
+          const existingDesc = existingTarget.location || (existingTarget.isOff ? '休假' : existingTarget.note || '已有紀錄');
+          const ok = confirm(
+            `${targetInfo.m}月${targetInfo.d}日（${targetInfo.dow}）已經排了「${existingDesc}」，確定要覆蓋它嗎？\n\n（按取消則維持原狀不動）`
+          );
+          if (!ok) return;
+        }
+
+        const ts = Date.now();
+        const changed = [];
+
+        // Clear old date (so Google Calendar & iPhone also remove the old date)
+        entries[selectedKey] = {
+          date: selectedKey,
+          location: '',
+          note: '',
+          isOff: false,
+          hsrGo: '',
+          hsrBack: '',
+          copied: true,
+          deleted: true,
+          updatedAt: ts
+        };
+        changed.push(entries[selectedKey]);
+
+        // Write to new target date (reset copied=false to remind updating GoodNotes)
+        entries[targetKey] = {
+          date: targetKey,
+          location,
+          note,
+          isOff: sheetIsOff,
+          hsrGo,
+          hsrBack,
+          copied: false,
+          deleted: false,
+          updatedAt: ts
+        };
+        changed.push(entries[targetKey]);
+
+        // Jump calendar to the target month if moved across months
+        viewYear = targetInfo.y;
+        viewMonth = targetInfo.m - 1;
+
+        saveLocal();
+        pushEntries(changed);
+        closeEntrySheet();
+        renderAll();
+        showToast(`✅ 已從 ${oldInfo.m}/${oldInfo.d} 改期至 ${targetInfo.m}/${targetInfo.d}！`);
       }
 
       function deleteSelectedEntry() {
@@ -2367,6 +2547,21 @@
         updateHsrUI();
         if (hsrExpanded) document.getElementById('input-hsr-go').focus();
       });
+
+      document.getElementById('btn-toggle-move').addEventListener('click', () => {
+        const box = document.getElementById('move-date-box');
+        const opening = box.classList.contains('hidden');
+        box.classList.toggle('hidden', !opening);
+        if (opening) {
+          const inp = document.getElementById('input-move-date');
+          if (selectedKey && !inp.value) inp.value = selectedKey;
+          inp.focus();
+        }
+      });
+      document.getElementById('btn-cancel-move').addEventListener('click', () => {
+        document.getElementById('move-date-box').classList.add('hidden');
+      });
+      document.getElementById('btn-confirm-move').addEventListener('click', moveSelectedEntryToDate);
 
       document.getElementById('btn-save-entry').addEventListener('click', saveEntryFromSheet);
       document.getElementById('btn-delete-entry').addEventListener('click', deleteSelectedEntry);
